@@ -1,0 +1,12 @@
+build/
+build-*/
+*.o
+*.a
+*.so
+*.yuv
+*.h264
+*.mp4
+*.ts
+*.log
+.vscode/
+*.swp
