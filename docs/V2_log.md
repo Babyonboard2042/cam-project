@@ -1,5 +1,4 @@
 log1 （11.10-11.11 · 阶段A 编码器开门 · h264_encoder.c 全注释疑问）
-
 问题1：AVCodec 干什么的？"说明书"这个说法绕半天，到底是个啥？libx264 又是什么，编码器种类吗？
 解决：libx264 是个独立的开源项目，实现"把 YUV 帧压成 H.264 码流"的算法，编译成库发布。
       FFmpeg 本身不带它，编译 FFmpeg 时 --enable-libx264 把它当插件挂进来。挂进来后 FFmpeg
@@ -41,12 +40,10 @@ log1 （11.10-11.11 · 阶段A 编码器开门 · h264_encoder.c 全注释疑问
       main 存裸流传 0、存 MP4 传 1，open 里把它翻译成上面那个宏。
 
 
-问题5：calloc 是不是更好用？会"自动 free"？
-解决：纠错——calloc 不自动 free！它和 malloc 只有两点区别：
-      ① calloc(n, size) 分配后把内存清零；malloc(size) 的内存是垃圾值，要自己 memset；
+问题5：calloc 是不是更好用？
+解决： ① calloc(n, size) 分配后把内存清零；malloc(size) 的内存是垃圾值，要自己 memset；
       ② 参数形式不同。
       释放完全一样：都要 free()，不 free 都泄漏。这世上没有"自动 free"的普通堆内存
-      （AVBufferRef 的引用计数是另一套机制，unref 减到 0 才真放，也不是自动）。
       以前的结构体初始化用 calloc 完全可以，全零状态更可预期，很多风格也推荐。malloc 的意义：
       不需要清零的大块内存省一次 memset，以及配合 realloc 扩容。
 

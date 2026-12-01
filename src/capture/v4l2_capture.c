@@ -63,11 +63,11 @@ int v4l2_capture_open(V4l2Capture *cap, const char *dev,
     uint32_t caps = qcap.device_caps ? qcap.device_caps : qcap.capabilities;
 
     if (!(caps & V4L2_CAP_VIDEO_CAPTURE)) {
-        fprintf(stderr, "[cap] %s is not a video capture device\n", dev);
+        fprintf(stderr, "[cap]: %s is not a video capture device\n", dev);
         goto fail;
     }
     if (!(caps & V4L2_CAP_STREAMING)) {
-        fprintf(stderr, "[cap] %s does not support streaming I/O\n", dev);
+        fprintf(stderr, "[cap]: %s does not support streaming I/O\n", dev);
         goto fail;
     }
 
@@ -101,11 +101,11 @@ int v4l2_capture_open(V4l2Capture *cap, const char *dev,
            (unsigned int)got.fmt.pix.sizeimage);
 
     if (got.fmt.pix.pixelformat != pixelformat) {
-        fprintf(stderr, "[cap] WARN: driver changed pixelformat\n");
+        fprintf(stderr, "[cap]: WARN: driver changed pixelformat\n");
     }
     if (got.fmt.pix.width != (unsigned int)width ||
         got.fmt.pix.height != (unsigned int)height) {
-        fprintf(stderr, "[cap] WARN: driver adjusted geometry\n");
+        fprintf(stderr, "[cap]: WARN: driver adjusted geometry\n");
     }
 
     cap->width = (int)got.fmt.pix.width;
@@ -116,7 +116,7 @@ int v4l2_capture_open(V4l2Capture *cap, const char *dev,
 
     if (cap->sizeimage == 0) {
         cap->sizeimage = (size_t)cap->bytesperline * (size_t)cap->height;
-        fprintf(stderr, "[cap] WARN: sizeimage=0, fallback to %zu (packed only)\n",
+        fprintf(stderr, "[cap]: WARN: sizeimage=0, fallback to %zu (packed only)\n",
                 cap->sizeimage);
     }
 
@@ -131,11 +131,11 @@ int v4l2_capture_open(V4l2Capture *cap, const char *dev,
         goto fail;
     }
     if (req.count == 0) {
-        fprintf(stderr, "[cap] REQBUFS returned 0 buffers\n");
+        fprintf(stderr, "[cap]: REQBUFS returned 0 buffers\n");
         goto fail;
     }
     if (req.count > V4L2_MAX_BUFFERS) {
-        fprintf(stderr, "[cap] REQBUFS returned %u > max %d\n",
+        fprintf(stderr, "[cap]: REQBUFS returned %u > max %d\n",
                 req.count, V4L2_MAX_BUFFERS);
         goto fail;
     }
@@ -191,7 +191,7 @@ fail:
 int v4l2_capture_start(V4l2Capture *cap)
 {
     if (cap->fd < 0) {
-        fprintf(stderr, "[cap] start: device not open\n");
+        fprintf(stderr, "[cap]: start: device not open\n");
         return -1;
     }
 
@@ -208,7 +208,7 @@ int v4l2_capture_start(V4l2Capture *cap)
 int v4l2_capture_getframe(V4l2Capture *cap, V4l2Frame *frame, int timeout_ms)
 {
     if (cap->fd < 0) {
-        fprintf(stderr, "[cap] getframe: device not open\n");
+        fprintf(stderr, "[cap]: getframe: device not open\n");
         return -1;
     }
 
@@ -230,11 +230,11 @@ int v4l2_capture_getframe(V4l2Capture *cap, V4l2Frame *frame, int timeout_ms)
         return 0;
     }
     if (pfd.revents & POLLERR) {
-        fprintf(stderr, "[cap] poll: POLLERR\n");
+        fprintf(stderr, "[cap]: poll: POLLERR\n");
         return -1;
     }
     if (!(pfd.revents & POLLIN)) {
-        fprintf(stderr, "[cap] poll: unexpected revents=0x%x\n",
+        fprintf(stderr, "[cap]: poll: unexpected revents=0x%x\n",
                 (unsigned int)pfd.revents);
         return -1;
     }
@@ -263,16 +263,16 @@ int v4l2_capture_getframe(V4l2Capture *cap, V4l2Frame *frame, int timeout_ms)
             perror("VIDIOC_QBUF");
             return -1;
         }
-
+        
         frame->index = (int)buf.index;
         frame->sequence = buf.sequence;
-        fprintf(stderr, "[cap] drop corrupt frame seq=%u bytesused=%u\n",
+        fprintf(stderr, "[cap]: drop corrupt frame seq=%u bytesused=%u\n",
                 buf.sequence, buf.bytesused);
         return 2;               /* 坏帧：已还箱，不算错误 */
     }
 
     if (buf.index >= cap->nb_bufs) {
-        fprintf(stderr, "[cap] DQBUF bad index %u\n", buf.index);
+        fprintf(stderr, "[cap]: DQBUF bad index %u\n", buf.index);
         return -1;
     }
 
@@ -286,11 +286,11 @@ int v4l2_capture_getframe(V4l2Capture *cap, V4l2Frame *frame, int timeout_ms)
 int v4l2_capture_putframe(V4l2Capture *cap, int index)
 {
     if (cap->fd < 0) {
-        fprintf(stderr, "[cap] putframe: device not open\n");
+        fprintf(stderr, "[cap]: putframe: device not open\n");
         return -1;
     }
     if (index < 0 || index >= (int)cap->nb_bufs) {
-        fprintf(stderr, "[cap] QBUF bad index %d\n", index);
+        fprintf(stderr, "[cap]: QBUF bad index %d\n", index);
         return -1;
     }
 
